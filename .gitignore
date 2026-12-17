@@ -1,0 +1,9 @@
+build*/
+cmake-build-*/
+.vscode/
+.idea/
+__pycache__/
+*.pyc
+data/*.csv
+!data/.gitkeep
+bench_results/*.csv
