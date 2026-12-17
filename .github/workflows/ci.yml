@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    name: ${{ matrix.compiler }} / ${{ matrix.config }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+        config: [Release, Debug-sanitize]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select compiler
+        run: |
+          if [ "${{ matrix.compiler }}" = "gcc" ]; then
+            echo "CC=gcc" >> "$GITHUB_ENV"; echo "CXX=g++" >> "$GITHUB_ENV"
+          else
+            echo "CC=clang" >> "$GITHUB_ENV"; echo "CXX=clang++" >> "$GITHUB_ENV"
+          fi
+
+      - name: Configure
+        run: |
+          if [ "${{ matrix.config }}" = "Release" ]; then
+            cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+          else
+            cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DME_SANITIZE=ON -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+          fi
+
+      - name: Build
+        run: cmake --build build -j
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Example
+        run: ./build/me_example
+
+  benchmark-smoke:
+    name: generator + benchmark smoke test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DME_BUILD_TESTS=OFF
+          cmake --build build -j
+      - name: Generator is reproducible
+        run: |
+          python3 tools/gen_orders.py -n 200000 -s 42 -o a.csv
+          python3 tools/gen_orders.py -n 200000 -s 42 -o b.csv
+          cmp a.csv b.csv
+      - name: Replay and benchmark (numbers on shared CI runners are noisy; not reported)
+        run: |
+          ./build/me_replay a.csv --quiet
+          ./build/me_bench a.csv --runs 2

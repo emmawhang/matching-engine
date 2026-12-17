@@ -1,0 +1,13 @@
+{
+  "events": 1000000,
+  "trades": 275165,
+  "runs": 7,
+  "throughput_eps": {"median": 2.10565e+07, "min": 1.97692e+07, "max": 2.2676e+07},
+  "clock_overhead_ns": 26,
+  "latency": {
+    "all": {"count": 1000000, "mean_ns": 96.191, "p50_ns": 90, "p90_ns": 122, "p95_ns": 145, "p99_ns": 237, "p999_ns": 538, "max_ns": 420638},
+    "limit": {"count": 478884, "mean_ns": 103.557, "p50_ns": 93, "p90_ns": 129, "p95_ns": 153, "p99_ns": 245, "p999_ns": 573, "max_ns": 420638},
+    "market": {"count": 50169, "mean_ns": 114.393, "p50_ns": 93, "p90_ns": 173, "p95_ns": 220, "p99_ns": 398, "p999_ns": 1178, "max_ns": 30349},
+    "cancel": {"count": 470947, "mean_ns": 86.7615, "p50_ns": 86, "p90_ns": 112, "p95_ns": 126, "p99_ns": 191, "p999_ns": 403, "max_ns": 158382}
+  }
+}
